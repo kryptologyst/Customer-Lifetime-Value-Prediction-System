@@ -1,0 +1,91 @@
+# Configuration for Customer Lifetime Value Prediction
+# This file contains all hyperparameters and settings for the CLV prediction system
+
+defaults:
+  - _self_
+  - override /data: synthetic
+  - override /model: bg_nbd_gamma_gamma
+  - override /evaluation: comprehensive
+
+# Data configuration
+data:
+  synthetic:
+    n_customers: 10000
+    n_transactions_per_customer: 50
+    start_date: "2020-01-01"
+    end_date: "2023-12-31"
+    seed: 42
+  
+  real:
+    transactions_path: "data/raw/transactions.csv"
+    customers_path: "data/raw/customers.csv"
+    catalog_path: "data/raw/catalog.csv"
+
+# Model configuration
+model:
+  bg_nbd_gamma_gamma:
+    alpha: 0.5
+    beta: 0.5
+    gamma: 0.5
+    delta: 0.5
+  
+  gbm:
+    n_estimators: 100
+    max_depth: 6
+    learning_rate: 0.1
+    subsample: 0.8
+  
+  linear_regression:
+    fit_intercept: true
+    normalize: false
+
+# Feature engineering
+features:
+  rfm:
+    recency_bins: 5
+    frequency_bins: 5
+    monetary_bins: 5
+  
+  temporal:
+    include_seasonality: true
+    include_trend: true
+    window_sizes: [7, 30, 90, 365]
+
+# Evaluation configuration
+evaluation:
+  comprehensive:
+    test_size: 0.2
+    validation_size: 0.2
+    cv_folds: 5
+    metrics:
+      - mae
+      - rmse
+      - mape
+      - smape
+      - r2
+      - gini_coefficient
+      - lift_at_percentile
+
+# Optimization settings
+optimization:
+  acquisition_cost: 50.0
+  retention_cost: 10.0
+  discount_rate: 0.1
+  time_horizon: 365  # days
+
+# Visualization settings
+viz:
+  figure_size: [12, 8]
+  style: "seaborn-v0_8"
+  color_palette: "husl"
+  
+# Logging configuration
+logging:
+  level: INFO
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/clv_prediction.log"
+
+# Reproducibility
+random_seed: 42
+numpy_seed: 42
+pytorch_seed: 42
